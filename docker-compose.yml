@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  mongo-be-template:
+    image: docker.io/library/mongo:7.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: mongopass
+    ports:
+      - 27017:27017
+    volumes:
+      - mongodata:/data/db
+
+  nestjs-app:
+    build: .
+    ports:
+      - 3000:3000
+    volumes:
+      - ./:/usr/src/app
+    depends_on:
+      - mongo-be-template
+    environment:
+      - DB_HOST=mongo-be-template
+      - DB_PORT=27017
+
+volumes:
+  mongodata:
+    driver: local
